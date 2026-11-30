@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import { changes, fileOutput, state } from '../session'
 import { formatLabel, pathKey } from '../lib/jsonDoc'
+import { mimeType } from '../lib/localeFile'
 
 const heading = ref(null)
 const copyMessage = ref('')
@@ -25,7 +26,7 @@ function setDetails(id, element) {
 }
 
 function download(filename, text) {
-  const blob = new Blob([text], { type: 'application/json;charset=utf-8' })
+  const blob = new Blob([text], { type: mimeType(filename) })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -47,7 +48,7 @@ async function copy(item) {
   } catch {
     const element = details.get(item.file.id)
     if (element) element.open = true
-    copyMessage.value = `Clipboard blocked. Select the JSON in ${item.file.filename} and copy it.`
+    copyMessage.value = `Clipboard blocked. Select the text of ${item.file.filename} and copy it.`
   }
 }
 
@@ -61,7 +62,7 @@ function showValue(value) {
     <div>
       <h1 ref="heading" tabindex="-1">Check, then download</h1>
       <p v-if="!safe" class="bad">A file could not be rebuilt without changing its keys. Download is turned off.</p>
-      <p v-else-if="changes.length === 0" class="lede">No words changed. Each download matches the JSON you pasted.</p>
+      <p v-else-if="changes.length === 0" class="lede">No words changed. Each download matches the file you added.</p>
       <p v-else class="lede">
         {{ changes.length }} {{ changes.length === 1 ? 'change' : 'changes' }}.
         Keys stay in the same order. A download only replaces text you edited.
@@ -80,8 +81,9 @@ function showValue(value) {
         <span>
           Keys match.
           {{ item.unchanged }} unchanged
-          <template v-if="item.rewritten"> · written again with {{ formatLabel(item.file.format) }}</template>
-          <template v-else> · same file you pasted</template>
+          <template v-if="item.rewritten && item.file.kind === 'code'"> · only the edited text replaced, everything else as it was</template>
+          <template v-else-if="item.rewritten"> · written again with {{ formatLabel(item.file.format) }}</template>
+          <template v-else> · same file you added</template>
         </span>
       </p>
       <p v-else class="bad">Keys would not match. This file cannot be downloaded.</p>
@@ -96,7 +98,7 @@ function showValue(value) {
         </button>
       </div>
       <details :ref="(element) => setDetails(item.file.id, element)">
-        <summary>Show JSON</summary>
+        <summary>Show file</summary>
         <pre class="json-preview">{{ item.text }}</pre>
       </details>
     </article>

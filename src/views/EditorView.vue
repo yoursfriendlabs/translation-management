@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import ValueCell from '../components/ValueCell.vue'
+import { lockedText } from '../lib/localeFile'
 import { PAGE_SIZE, changes, groupOf, resetDrafts, rows, state } from '../session'
 
 const route = useRoute()
@@ -32,7 +33,7 @@ const searched = computed(() => {
       if (cell.status === 'text') {
         return String(cell.current ?? '').toLowerCase().includes(needle) || String(cell.original ?? '').toLowerCase().includes(needle)
       }
-      if (cell.status === 'locked') return JSON.stringify(cell.leaf.original).toLowerCase().includes(needle)
+      if (cell.status === 'locked') return lockedText(cell.leaf).toLowerCase().includes(needle)
       return 'not in this file'.includes(needle)
     })
   })

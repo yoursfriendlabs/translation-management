@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { setDraft } from '../session'
+import { lockedText } from '../lib/localeFile'
 
 const props = defineProps({
   file: { type: Object, required: true },
@@ -40,7 +41,7 @@ function revert() {
   <div v-if="cell.status === 'missing'" class="missing">Not in this file</div>
   <div v-else-if="cell.status === 'locked'" class="locked">
     Kept as-is
-    <pre>{{ JSON.stringify(cell.leaf.original) }}</pre>
+    <pre>{{ lockedText(cell.leaf) }}</pre>
   </div>
   <div v-else class="cell" :class="{ edited: cell.changed }">
     <div class="cell-bar">

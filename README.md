@@ -1,6 +1,6 @@
 # Translation desk
 
-Compare language JSON files, edit the words, and download files you can paste back into a project. Keys stay as they were. Only the text you change is updated.
+Compare language files (`.json`, `.ts` or `.js`, such as a Nuxt i18n `en.ts`), edit the words, and download files you can paste back into a project. Keys stay as they were. Only the text you change is updated.
 
 The page runs in the browser. It does not upload your files.
 

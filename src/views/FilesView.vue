@@ -2,6 +2,7 @@
 import { nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
+import { ACCEPT } from '../lib/localeFile'
 import {
   addFile,
   commitText,
@@ -89,7 +90,7 @@ async function take(index, list) {
   const oversized = list.filter((file) => file.size > 5_000_000)
   const accepted = list.filter((file) => file.size <= 5_000_000)
   if (oversized.length && state.files[index]) {
-    state.files[index].error = 'That file is over 5 MB. Paste a smaller JSON file.'
+    state.files[index].error = 'That file is over 5 MB. Use a smaller file.'
   }
   if (!accepted.length) return
   const loaded = await Promise.all(accepted.map(async (file) => ({
@@ -99,7 +100,7 @@ async function take(index, list) {
   fillFromUpload(index, loaded)
   problems.value = []
   const names = loaded.map((item) => item.filename).filter(Boolean).join(', ')
-  live.value = names ? `Loaded ${names}.` : 'Loaded the JSON.'
+  live.value = names ? `Loaded ${names}.` : 'Loaded the file.'
 }
 
 function onDragLeave(id, event) {
@@ -113,7 +114,7 @@ function onDragLeave(id, event) {
   <div class="narrow stack">
     <div>
       <h1 ref="heading" tabindex="-1">Add your language files</h1>
-      <p class="lede">Paste the JSON from your site, or drop the file in. Add at least two languages. Keys stay as they are. You only change the words.</p>
+      <p class="lede">Drop in the language files from your site — .json, .ts or .js — or paste them. Add at least two languages. Keys stay as they are. You only change the words, and each file downloads in the format it came in.</p>
     </div>
 
     <div v-if="problems.length" ref="summaryRef" class="problem" tabindex="-1" role="alert" aria-labelledby="error-title">
@@ -166,14 +167,15 @@ function onDragLeave(id, event) {
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
-                placeholder="en.json"
+                placeholder="en.json or en.ts"
                 :aria-invalid="fieldError(`name-${file.id}`) || undefined"
+                @change="file.text.trim() && commitText(file)"
               />
             </div>
           </div>
 
           <div>
-            <label class="lbl" :for="`json-${file.id}`">JSON</label>
+            <label class="lbl" :for="`json-${file.id}`">File contents</label>
             <textarea
               v-if="file.text.length < 80000 || file.expand"
               :id="`json-${file.id}`"
@@ -181,7 +183,7 @@ function onDragLeave(id, event) {
               spellcheck="false"
               autocomplete="off"
               autocapitalize="off"
-              placeholder='{ "home": "Home" }'
+              placeholder="export default { home: 'Home' }"
               :value="file.text"
               :aria-invalid="Boolean(file.error) || fieldError(`json-${file.id}`) || undefined"
               :aria-describedby="file.error ? `json-error-${file.id}` : undefined"
@@ -189,8 +191,8 @@ function onDragLeave(id, event) {
               @blur="onBlur(file)"
             />
             <div v-else>
-              <p :id="`json-${file.id}`" class="note">{{ file.summary || 'JSON loaded' }} from {{ file.filename || 'the file you added' }}.</p>
-              <button type="button" class="btn btn-text" @click="file.expand = true">Show the JSON</button>
+              <p :id="`json-${file.id}`" class="note">{{ file.summary || 'File loaded' }} from {{ file.filename || 'the file you added' }}.</p>
+              <button type="button" class="btn btn-text" @click="file.expand = true">Show the file</button>
             </div>
             <p v-if="file.error" :id="`json-error-${file.id}`" class="bad">{{ file.error }}</p>
             <p v-else-if="file.warning" class="warn" role="status">{{ file.warning }}</p>
@@ -199,12 +201,12 @@ function onDragLeave(id, event) {
 
           <label class="drop">
             <Icon name="upload" />
-            <span>{{ dragging === file.id ? 'Drop it here' : 'Drop a JSON file, or browse' }}</span>
+            <span>{{ dragging === file.id ? 'Drop it here' : 'Drop a .json, .ts or .js file, or browse' }}</span>
             <input
               type="file"
-              accept=".json,application/json"
+              :accept="ACCEPT"
               multiple
-              :aria-label="`Upload a JSON file for ${file.code || 'this language'}`"
+              :aria-label="`Upload a language file for ${file.code || 'this language'}`"
               @change="onPick(index, $event)"
             />
           </label>
@@ -223,7 +225,7 @@ function onDragLeave(id, event) {
       </div>
 
       <div v-if="confirmExample" class="card" role="region" aria-label="Replace the files you already added">
-        <p class="note">Loading the example replaces the JSON already on this page.</p>
+        <p class="note">Loading the example replaces the files already on this page.</p>
         <div class="actions">
           <button type="button" class="btn btn-ghost" @click="confirmExample = false">Keep what I pasted</button>
           <button type="button" class="btn btn-primary" @click="useExample">Replace with the example</button>

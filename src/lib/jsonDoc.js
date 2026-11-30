@@ -214,8 +214,8 @@ export function duplicateWarning(duplicates) {
     return `"${shown}"`
   })
   const count = new Set(duplicates).size
-  if (count === 1) return `The key ${unique[0]} is repeated. JSON keeps only the last one.`
-  return `${count} keys are repeated, including ${unique.join(', ')}. JSON keeps only the last copy of each.`
+  if (count === 1) return `The key ${unique[0]} is repeated. Only the last one is used.`
+  return `${count} keys are repeated, including ${unique.join(', ')}. Only the last copy of each is used.`
 }
 
 export function describeLeaves(leaves) {

@@ -1,15 +1,14 @@
 import { computed, reactive, watch } from 'vue'
 import {
-  analyze,
   describeLeaves,
   duplicateWarning,
   formatPath,
   missingTokens,
   pathId,
   pathKey,
-  renderFile,
   stripBom,
 } from './lib/jsonDoc'
+import { analyzeLocale, defaultExtension, extensionOf, renderLocale, stemOf } from './lib/localeFile'
 
 const STORAGE_KEY = 'gloss.session.v1'
 
@@ -44,14 +43,14 @@ export function validCode(code) {
 
 export function validFilename(name) {
   if (!name || name.length > 120) return false
-  if (!name.toLowerCase().endsWith('.json')) return false
-  if (!name.slice(0, -5).trim()) return false
+  if (!extensionOf(name)) return false
+  if (!stemOf(name).trim()) return false
   return !/[\\/\u0000-\u001f]/.test(name)
 }
 
 export function guessCode(filename) {
   const base = String(filename || '').split(/[/\\]/).pop() || ''
-  const stem = base.replace(/\.json$/i, '')
+  const stem = stemOf(base)
   if (/^[A-Za-z]{2,3}([_-][A-Za-z0-9]{2,8})*$/.test(stem)) return stem
   return ''
 }
@@ -62,6 +61,8 @@ export function createFile(partial = {}) {
     code: '',
     filename: '',
     text: '',
+    kind: 'json',
+    strings: null,
     error: '',
     warning: '',
     summary: '',
@@ -90,8 +91,10 @@ function deepFreeze(value) {
 }
 
 function applyParse(file) {
-  const result = analyze(file.text)
+  const result = analyzeLocale(file.text, file.filename)
+  file.kind = result.kind || 'json'
   if (!result.ok) {
+    file.strings = null
     file.error = result.error
     file.summary = ''
     file.warning = ''
@@ -102,6 +105,7 @@ function applyParse(file) {
   }
   file.error = ''
   file.tree = deepFreeze(result.value)
+  file.strings = result.strings ? Object.freeze(result.strings) : null
   file.format = result.format
   file.leaves = result.leaves
   file.warning = duplicateWarning(result.duplicates)
@@ -158,7 +162,7 @@ export function fillFromUpload(startIndex, loaded) {
     file.text = stripBom(item.text)
     file.expand = false
     const base = String(item.filename || '').split(/[/\\]/).pop() || ''
-    if (base.toLowerCase().endsWith('.json') && validFilename(base)) file.filename = base
+    if (validFilename(base)) file.filename = base
     if (!file.code) {
       const guessed = guessCode(file.filename)
       if (guessed) file.code = guessed
@@ -219,16 +223,16 @@ export function compareFiles() {
       seen.add(file.code)
     }
 
-    if (!file.filename && validCode(file.code)) file.filename = `${file.code}.json`
+    if (!file.filename && validCode(file.code)) file.filename = `${file.code}.${defaultExtension(file.text)}`
     if (!validFilename(file.filename)) {
-      errors.push({ id: `name-${file.id}`, message: `${label} needs a file name ending in .json.` })
+      errors.push({ id: `name-${file.id}`, message: `${label} needs a file name ending in .json, .ts or .js.` })
     }
 
     file.text = stripBom(file.text)
     if (!file.text.trim()) {
       file.summary = ''
       file.tree = null
-      errors.push({ id: `json-${file.id}`, message: `${label} has no JSON yet. Paste it or drop a file.` })
+      errors.push({ id: `json-${file.id}`, message: `${label} is empty. Paste the file or drop it in.` })
       continue
     }
     const result = applyParse(file)
@@ -249,7 +253,7 @@ export function compareFiles() {
     file.snapshot = file.text
   }
   state.notice = reset.length
-    ? `${reset.join(' and ')} ${reset.length === 1 ? 'was' : 'were'} read again from the pasted JSON. Earlier edits in ${reset.length === 1 ? 'that language were' : 'those languages were'} cleared.`
+    ? `${reset.join(' and ')} ${reset.length === 1 ? 'was' : 'were'} read again from the pasted file. Earlier edits in ${reset.length === 1 ? 'that language were' : 'those languages were'} cleared.`
     : ''
   state.ui.page = 1
   return { ok: true, errors: [] }
@@ -321,7 +325,7 @@ export function isDirty() {
 }
 
 export function fileOutput(file) {
-  return renderFile(file)
+  return renderLocale(file)
 }
 
 function payload() {
