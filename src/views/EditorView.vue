@@ -231,11 +231,11 @@ function onSearchKey(event) {
       </RouterLink>
     </div>
 
-      <p v-if="needsScroll" class="note">Scroll sideways to see every language.</p>
+    <p v-if="needsScroll" class="note">Scroll sideways to see every language.</p>
     <p class="sr-only" aria-live="polite">{{ live }}</p>
 
     <div ref="scroller" class="table-scroll">
-      <table>
+      <table :style="{ minWidth: `calc(9rem + ${state.files.length} * 12rem)` }">
         <caption class="sr-only">Keys and the text for each language</caption>
         <thead>
           <tr>

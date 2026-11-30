@@ -391,7 +391,7 @@ label.lbl, .lbl {
   background: var(--card);
 }
 
-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
 th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; }
 thead th {
   position: sticky;
@@ -405,13 +405,11 @@ thead th {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 12rem;
-  max-width: 18rem;
   background: var(--card);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
-thead th.rowhead { z-index: 3; background: var(--muted); }
-.val { min-width: 18rem; }
+thead th.rowhead { z-index: 3; background: var(--muted); width: clamp(9rem, 22%, 16rem); }
 .group th, .group td { background: var(--muted); font-weight: 600; }
 .path {
   font-family: var(--font-mono);
@@ -428,8 +426,8 @@ thead th.rowhead { z-index: 3; background: var(--muted); }
 .cell-input {
   width: 100%;
   min-height: 44px;
-  max-height: 9rem;
   field-sizing: content;
+  overflow-wrap: anywhere;
   resize: vertical;
   border: 1px solid var(--line);
   border-radius: 6px;
